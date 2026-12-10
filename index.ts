@@ -226,3 +226,5 @@ export function createModule({ execute, signal }: { readonly execute?: ExecuteSe
     },
   };
 }
+
+export {createOpaqueExecuteModule,parseOpaqueExecution,matchesOpaqueExecution,opaqueExecuteControl,type OpaqueExecuteService,type OpaqueExecuteSession,type OpaqueExecuteRequest,type OpaqueExecuteTarget,type OpaqueExecuteNotice} from "./opaque.ts";
