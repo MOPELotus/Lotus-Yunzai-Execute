@@ -5,7 +5,7 @@ import type {CommandModule,MessageFallbackContext} from "../../lib/commands.ts";
 const t=createTranslator("execute",catalog.messages);
 export interface OpaqueExecuteSession {readonly actor:string;readonly key:string;readonly signal:AbortSignal}
 export interface OpaqueExecuteRequest {readonly users:readonly string[]|"all"|"self";readonly group:"here"|"private"|"all"|"unsupported";readonly command:string;readonly gap:number;readonly hold:boolean}
-export interface OpaqueExecuteTarget {readonly actor:string;readonly token:object}
+export interface OpaqueExecuteTarget {readonly actor:string;readonly label?:string;readonly token:object}
 export type OpaqueExecuteNotice="permission"|"unsupported"|"unsafe"|"missing"|"changed"|"invalid"|"confirmed"|"revoked"|"stopped";
 export interface OpaqueExecuteService {
  session(context:MessageFallbackContext):OpaqueExecuteSession|undefined;
@@ -64,7 +64,7 @@ export function createOpaqueExecuteModule({execute,signal}:{execute:OpaqueExecut
    skipped=plan.skipped;if(!plan.targets.length)return t("opaque.empty",{skipped});
    for(const [index,target]of plan.targets.entries()){
     if(index&&request.gap)await delay(request.gap*1000,undefined,{signal:active});active.throwIfAborted();
-    if(!request.hold&&!await context.reply(t("opaque.target",{target:target.actor}))){interrupted=true;break;}
+    if(!request.hold&&!await context.reply(t("opaque.target",{target:target.label??target.actor}))){interrupted=true;break;}
     if(await execute.dispatch(session,target,request,active)!=="handled"){interrupted=true;break;}handled++;
    }
   }catch{interrupted=true;}finally{running.delete(session.key);}
